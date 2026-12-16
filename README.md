@@ -46,6 +46,26 @@ browser's local storage and can be downloaded as JSON. Previous-version journal
 entries remain readable. Start over keeps the journal. Changing browsers, clearing
 site data, or changing the server origin changes which journal is available.
 
+## Your own situation (AI practice)
+
+From the scene list, choose **Your own situation** to practice a real moment:
+
+1. **Describe it with the 5Ws, one short step at a time:** who, where and when, what happened (camera-style), the exact moment, why (your best guesses, kept separate from the facts), and your question. Tap-to-add chips speed it up, and an editable example is pre-filled. A gentle check flags judgment words like "lazy" or "always", but never blocks you.
+2. **Check the summary.** The AI restates the situation neutrally. It may ask up to two concrete follow-up questions, which you answer right there, so the simulation matches what really happened.
+3. **Pick a response.** Five options appear, one per MAPS-based level, shown as shuffled A–E. You can also write your own; the AI then estimates its level and labels it an AI estimate.
+4. **Read the analysis.** Every point about your response, every step of the better way, and the answer to your question carries its own research citation inline: author, year, the checked quote or a paraphrase, and a link. The evidence sits next to the explanation, not in a separate section.
+
+The citation cards come only from [`theory-library.js`](theory-library.js), a fixed list of checked sources: Baumrind, Maccoby & Martin, Erikson, Bowlby/Ainsworth, Vygotsky, Wood/Bruner/Ross, Deci & Ryan, Gottman, Bandura, Patterson, Tronick, Gershoff, the AAP, and the original MAPS studies. Gemini may only pick IDs from that list and explain how each applies. Author, year, title, link and any quotation come from the library, never from the model. Quotes appear only where they were checked word for word; otherwise the card shows a paraphrase labelled "Key idea". If the description suggests a child may be in danger, a support panel with hotlines appears.
+
+### Setting up the Gemini key
+
+- **Local (laptop):** `gemini-config.js` holds the key and is gitignored, so it never reaches GitHub. To set it up, copy `gemini-config.example.js` to `gemini-config.js` and paste your key. Then run the usual `python3 -m http.server 8765`.
+- **Online (GitHub Pages, works without your laptop):** deploy the free Cloudflare Worker in [`worker/`](worker/README.md). It stores the key as a secret. Put the Worker URL into `geminiProxyUrl` in [`app-config.js`](app-config.js). If that URL is set, the app always uses the proxy.
+- **AI model:** the Worker sends requests to **Novita AI, model `qwen/qwen4-35b-a3b`**. It costs about $0.0008 per full session and usually answers in 6–9 s. If Novita fails, the Worker falls back to Gemini (`gemini-3.8-flash`, then `gemini-3.5-flash`). Keys are Worker secrets: `npx wrangler secret put NOVITA_API_KEY` and `GEMINI_API_KEY`. Change the model with `NOVITA_MODEL` in `worker/wrangler.toml`. The app retries a timed-out or overloaded request once.
+- A key used directly from the browser is visible in DevTools. Restrict it in Google Cloud Console to the Generative Language API, and set a usage cap.
+
+AI output can be wrong. This mode is educational practice, not professional advice, and one response does not define a parenting style.
+
 ## Research and limits
 
 Read [the article review and developmental mapping](research/parenting-development-review.md).
@@ -72,11 +92,13 @@ walking, pouring, a second animated person, or physical manipulation of scene ob
 - `parenting-model.js`: workbook levels, developmental factors, references, age-specific conversations, and explanation helpers.
 - `practice.js`: interactive controller, analysis UI, journal, and scene props.
 - `baby-sim-interactive.html`: character creator, Three.js room, animation clock, responsive styles.
+- `custom-ui.js`, `custom-scenario.js`, `theory-library.js`: Your-own-situation screens, Gemini prompts/validation, and the checked citation library.
+- `worker/`: Cloudflare Worker that hides the Gemini key for the online version.
 - `research/parenting-development-review.md`: source review, assumptions, mappings, and limits.
 
-Run the content and routing checks with:
+Run the content, AI-logic, and proxy checks with:
 
-`node --experimental-default-type=module --test tests/parenting-model.test.mjs`
+`node --experimental-default-type=module --test tests/*.test.mjs`
 
 `baby-sim.html` remains the original scripted demo. The Blender folder contains the
 offline render pipeline. `baby-sim-timeline.html` and its PDF are the project roadmap.

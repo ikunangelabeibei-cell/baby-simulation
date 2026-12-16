@@ -110,3 +110,104 @@ body[data-phase="create"] #creator { right:0; top:var(--header); bottom:0; width
 }
 @media(max-width:390px) { .development-row { grid-template-columns:minmax(90px,1fr) 34px 74px; gap:6px; } }
 @media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; } }
+
+/* "Your own situation": 5W intake, AI options, research citations */
+.custom-entry { width:100%; display:flex; align-items:center; gap:14px; text-align:left; padding:16px; margin:0 0 20px; border:1px solid #e3cdd6; border-radius:10px; background:#fff6f9; color:var(--ink); }
+.custom-entry:hover { background:#fcecf2; border-color:#c98aa1; }
+.custom-entry > span:first-child { font-size:22px; }
+.custom-entry b { display:block; font-size:15px; font-weight:600; color:var(--accent); }
+.custom-entry small { display:block; font-size:12px; color:var(--muted); margin-top:4px; line-height:1.45; }
+.custom-entry .scene-arrow { margin-left:auto; }
+.custom-identity { margin:18px 0 8px; }
+.intake-section { margin:28px 0 4px !important; padding-top:16px; border-top:1px solid #eee4e8; color:var(--accent); }
+.intake-field { margin:16px 0; }
+#practice .intake-field label { color:var(--ink); font-size:14px; font-weight:600; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.w-tag { display:inline-block; background:var(--accent); color:#fff; font-size:10px; font-weight:700; letter-spacing:.4px; text-transform:uppercase; border-radius:4px; padding:2px 6px; margin-right:6px; }
+.req,.opt-tag { font-size:10px; font-weight:500; color:var(--muted); }
+.req { color:#b45d75; }
+.field-hint { font-size:12px; color:var(--muted); margin:0 0 8px; line-height:1.5 !important; }
+.field-hint i { color:#9a8d92; }
+.field-error { color:#b0384f; font-size:12px; margin:6px 0 0; }
+#practice [aria-invalid="true"] { border-color:#c7566f; background:#fff8f9; }
+.question-field { background:#f7f3fb; border-radius:10px; padding:14px; }
+.wording-nudge,.gap-note { background:#fff8e8; border:1px solid #efdcae; border-radius:8px; padding:12px 14px; font-size:13px; margin:16px 0; }
+.wording-nudge b,.gap-note b { color:#8a6420; }
+.wording-nudge p { margin:6px 0; }
+.wording-nudge small,.gap-note small { color:var(--muted); font-size:11px; }
+.gap-note ul { margin:8px 0; padding-left:18px; }
+.custom-actions { display:flex; flex-direction:column; gap:10px; margin:22px 0 10px; }
+.custom-actions .text-button { align-self:flex-start; }
+.custom-footer { margin-top:22px; padding-top:12px; border-top:1px solid #eee4e8; color:var(--muted); }
+.ai-loading { display:flex; gap:8px; margin:22px 0; }
+.ai-loading span { width:10px; height:10px; border-radius:50%; background:#d391a6; animation:aiPulse 1.2s infinite ease-in-out; }
+.ai-loading span:nth-child(2) { animation-delay:.2s; } .ai-loading span:nth-child(3) { animation-delay:.4s; }
+@keyframes aiPulse { 0%,80%,100% { opacity:.3; transform:scale(.8); } 40% { opacity:1; transform:scale(1); } }
+@media (prefers-reduced-motion:reduce) { .ai-loading span { animation:none; opacity:.7; } }
+.w-summary { margin:0 0 18px; border-top:1px solid #eee4e8; }
+.w-summary div { display:grid; grid-template-columns:62px 1fr; gap:10px; padding:10px 0; border-bottom:1px solid #eee4e8; }
+.w-summary dt { font-size:11px; font-weight:700; text-transform:uppercase; color:var(--accent); padding-top:2px; }
+.w-summary dd { margin:0; font-size:14px; line-height:1.55; }
+.question-recap,.answer-box { background:#f4f0f8; border-left:3px solid #9b86b8; border-radius:6px; padding:12px 14px; margin:14px 0; }
+.question-recap small,.answer-box small { font-size:10px; font-weight:700; text-transform:uppercase; color:#7d6a98; letter-spacing:.4px; }
+.question-recap p,.answer-q { margin:4px 0 0; font-weight:600; font-size:14px; }
+.answer-box p { font-size:14px; }
+.custom-line { margin:16px 0; padding:14px 16px; background:#fff2f6; border-radius:10px; font:italic 17px/1.5 Georgia,serif; color:var(--ink); }
+.custom-line small { display:block; font:600 10px/1.6 -apple-system,sans-serif; color:var(--muted); text-transform:uppercase; margin-bottom:4px; }
+.safety-panel { background:#fdeef0; border:1px solid #e9b2bd; border-radius:10px; padding:14px 16px; margin:14px 0; font-size:13px; }
+.safety-panel b:first-child { color:#a3283f; font-size:14px; }
+.safety-panel ul { padding-left:18px; margin:8px 0 0; } .safety-panel li { margin:6px 0; line-height:1.5; }
+.better-way blockquote { margin:10px 0; font:italic 16px/1.5 Georgia,serif; color:var(--ink); }
+.better-way ol { margin:8px 0; padding-left:20px; } .better-way li { margin:6px 0; line-height:1.55; }
+.better-way small { color:var(--muted); font-size:11px; }
+.citation-card { background:white; border:1px solid #e4dce6; border-left:4px solid #7d6a98; border-radius:8px; padding:14px 16px; margin:12px 0; font-size:13px; }
+.citation-card header { display:flex; gap:10px; align-items:flex-start; }
+.cite-icon { font-size:20px; line-height:1; }
+.citation-card header b { display:block; font-size:15px; color:#4e3f66; }
+.citation-card header small { display:block; font-size:11px; color:var(--muted); margin-top:2px; }
+.cite-title { margin:8px 0; color:#5d5459; font-size:12px; }
+.cite-quote { margin:10px 0; padding:10px 12px; background:#f6f3fa; border-radius:6px; font:italic 15px/1.5 Georgia,serif; color:var(--ink); }
+.cite-quote cite { display:block; margin-top:6px; font:normal 11px -apple-system,sans-serif; color:var(--muted); }
+.cite-idea span,.cite-apply span { display:block; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.4px; color:#7d6a98; margin-bottom:3px; }
+.cite-idea { margin:10px 0; } .cite-apply { margin:10px 0; padding-top:10px; border-top:1px dashed #e4dce6; }
+.citation-card a { font-size:12px; }
+.references ol { padding-left:18px; margin:8px 0; } .references li { margin:6px 0; line-height:1.5; font-size:12px; }
+#practice .analysis-actions button[disabled] { opacity:.7; cursor:default; }
+@media(max-width:700px) {
+ body[data-phase="custom-analysis"] #c { height:160px; } body[data-phase="custom-analysis"] #practice { margin-top:160px; padding-bottom:150px; }
+ body[data-phase="custom-analysis"] .analysis-actions { position:fixed; bottom:0; left:0; right:0; margin:0; padding:12px 20px max(12px,env(safe-area-inset-bottom)); background:var(--panel); }
+}
+.preset-bar { display:flex; align-items:center; justify-content:space-between; gap:12px; background:#f1f7f3; border:1px solid #cfe3d6; border-radius:8px; padding:10px 12px; margin:14px 0 4px; font-size:12px; line-height:1.5; color:#3f5f4b; }
+.preset-bar .text-button { flex:none; margin:0; }
+
+/* Guided 5W intake */
+.w-steps { list-style:none; display:flex; gap:4px; padding:0; margin:0 0 16px; }
+.w-steps li { flex:1; }
+.w-steps button { width:100%; border:0; border-top:4px solid #e7dfe3; background:none; padding:6px 0 0; font-size:10px; font-weight:600; color:var(--muted); text-align:left; letter-spacing:.2px; }
+.w-steps .done button { border-color:#c98aa1; color:var(--ink); cursor:pointer; }
+.w-steps .now button { border-color:var(--accent); color:var(--accent); }
+.w-steps button[disabled] { cursor:default; }
+.step-hint { font-size:14px !important; margin:-6px 0 14px !important; }
+.chip-row { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 8px; }
+#practice .chip { border:1.5px solid #ddd3e1; background:#fff; border-radius:999px; padding:5px 11px; font-size:12px; color:var(--ink); line-height:1.3; }
+#practice .chip:hover { border-color:var(--accent); }
+#practice .chip.on { background:var(--accent); border-color:var(--accent); color:#fff; }
+.step-nav { display:grid; grid-template-columns:auto 1fr; gap:10px; margin:22px 0 8px; align-items:center; }
+.step-nav .retry { margin:0 !important; }
+.text-button.inline { display:inline; padding:0; font-size:inherit; text-decoration:underline; background:none; border:0; color:var(--accent); font-weight:600; }
+.follow-ups { background:#f2f7fd; border:1px solid #cfe0f2; border-radius:10px; padding:14px; margin:16px 0; }
+.follow-ups b { display:block; font-size:14px; margin-bottom:6px; }
+#practice .follow-ups label { margin:12px 0 6px; color:var(--ink); font-size:14px; font-weight:600; }
+/* Analysis with evidence woven into each point */
+.evidence-block { margin:18px 0; }
+#practice .evidence-block h3 { font-size:16px; margin:0 0 8px; color:var(--accent); }
+.verdict { font-size:15px; font-weight:600; margin:0 0 10px; }
+.evidence-point { padding:10px 0 12px; border-bottom:1px solid #eee6ea; }
+.evidence-point:last-child { border-bottom:0; }
+.evidence-point p, .better-way li p { margin:0 0 6px; font-size:14px; line-height:1.6; }
+.cite-inline { display:block; background:#f5f2fa; border-left:3px solid #7d6a98; border-radius:0 8px 8px 0; padding:8px 11px; font-size:12.5px; line-height:1.5; }
+.cite-who { display:block; font-weight:700; color:#4e3f66; font-size:12.5px; }
+.cite-finding { display:block; color:#4a4148; margin:2px 0 3px; }
+.cite-finding small { color:var(--muted); font-size:11px; }
+.cite-inline a { font-size:11px; }
+.better-way ol { padding-left:20px; } .better-way li { margin:10px 0; }
+.answer-box .cite-inline { margin-top:8px; background:#ece8f4; }

@@ -61,3 +61,27 @@ These factors are authored educational prompts informed by theory and the studie
 ## Implementation boundary
 
 This revision changes the authored conversation and analysis model, not the underlying Three.js character rig. Older ages retain a stylized seated avatar. Research informs the explanatory text, not the duration or mechanics of reactions.
+
+## Addendum (December 2026): "Your own situation" mode
+
+Parents can enter their own situation using a 5W form and a question. Gemini (`gemini-3.8-flash`, low thinking) then:
+
+1. restates the situation neutrally;
+2. writes one response option per workbook level, for the selected Erikson lens; and
+3. after the parent chooses, explains the choice, gives a level-1 alternative, and answers the question.
+
+Rules carried over from the authored scenes:
+
+- Level 5 options remain stated threats; violence is never described.
+- An imagined perspective is labelled as imagined.
+- Check-in directions are qualitative, never scores.
+
+Free text is now interpreted. When the parent writes their own response, the AI estimate is labelled as such.
+
+Citations are limited to `theory-library.js`, whose entries were checked against the source pages. The model chooses entry IDs and writes only the application to the family. The model never supplies quotations or bibliographic details.
+
+Limits:
+
+- Model output may be inaccurate.
+- The safety screen is a prompt-based heuristic, not a risk assessment.
+- The parent's description is one perspective on the event.

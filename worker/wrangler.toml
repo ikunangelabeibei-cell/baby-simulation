@@ -1,0 +1,32 @@
+# Cloudflare Worker config for the Baby Sim Gemini proxy.
+#
+# The Gemini API key is NOT stored here. Set it as an encrypted secret:
+#   npx wrangler secret put GEMINI_API_KEY
+# Never put the key in this file (it is committed to a public repo).
+
+name = "baby-sim-gemini-proxy"
+main = "gemini-proxy.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# Comma-separated list of sites allowed to call this proxy (no trailing slash).
+ALLOWED_ORIGINS = "https://ikunangelabeibei-cell.github.io,https://rebeccaxu.page,https://www.rebeccaxu.page,http://localhost:8765,http://127.0.0.1:8765"
+GEMINI_MODEL = "gemini-3.8-flash"
+# Primary model on Novita AI (key: npx wrangler secret put NOVITA_API_KEY).
+NOVITA_MODEL = "qwen/qwen4-35b-a3b"
+# Gemini backup models, tried in order only when the main model is overloaded or rate-limited ("" disables).
+GEMINI_FALLBACK_MODELS = "gemini-3.5-flash"
+GEMINI_THINKING_LEVEL = "low"
+
+# Optional per-IP rate limit (Workers Rate Limiting binding).
+# Uncomment to enable. namespace_id is any positive integer (as a string)
+# unique in your Cloudflare account; period must be 10 or 60 seconds.
+# Limits are counted per Cloudflare location, not globally.
+#
+# [[ratelimits]]
+# name = "RATE_LIMITER"
+# namespace_id = "1001"
+#
+#   [ratelimits.simple]
+#   limit = 20
+#   period = 60
