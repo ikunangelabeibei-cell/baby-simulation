@@ -41,7 +41,7 @@ const reply = obj => ({ candidates: [{ content: { parts: [{ text: JSON.stringify
 test('intake fields cover the 5Ws, moment, and question in order', () => {
   assert.deepEqual(INTAKE_FIELDS.map(f => f.id), ['who', 'what', 'when', 'where', 'whyChild', 'whyParent', 'childMoment', 'parentDid', 'question']);
   for (const f of INTAKE_FIELDS) for (const k of ['label', 'hint', 'example']) assert.ok(f[k].length > 5, `${f.id}.${k}`);
-  assert.deepEqual(INTAKE_FIELDS.filter(f => f.required).map(f => f.id), ['what', 'childMoment', 'question']);
+  assert.deepEqual(INTAKE_FIELDS.filter(f => f.required).map(f => f.id), ['what', 'question']);
 });
 
 test('validateIntake catches missing what, short or unquestioned questions, and long fields', () => {
@@ -51,7 +51,8 @@ test('validateIntake catches missing what, short or unquestioned questions, and 
   assert.ok(validateIntake({ ...INTAKE, question: 'Why?' }).errors.question);
   assert.ok(validateIntake({ ...INTAKE, question: 'How do I help her leave calmly' }).errors.question);
   assert.ok(validateIntake({ ...INTAKE, where: 'x'.repeat(1201) }).errors.where);
-  assert.ok(validateIntake({}).errors.childMoment);
+  assert.ok(validateIntake({}).errors.what);
+  assert.equal(validateIntake({}).errors.childMoment, undefined, 'the exact moment is optional (it lives in what happened)');
 });
 
 test('wordingNudges flags loaded labels and ignores clean text', () => {
@@ -146,12 +147,13 @@ test('sanitizeAnalysis keeps cited points, nulls unknown theory ids, and forces 
   assert.equal(a.level, 4);
   assert.equal(a.estimated, false);
   assert.equal(a.verdict, 'Kind but vague.');
-  assert.deepEqual(a.points, [
+  assert.deepEqual(a.points.map(({ text, theoryId }) => ({ text, theoryId })), [
     { text: 'Point one.', theoryId: T0 },
     { text: 'Point two.', theoryId: null },
     { text: 'Point three.', theoryId: T1 },
     { text: 'Point four.', theoryId: T0 },
   ]);
+  assert.ok(a.points.every(p => 'quote' in p && 'factorId' in p));
   assert.deepEqual(a.steps, [{ text: 's1', theoryId: T2 }, { text: 's2', theoryId: null }, { text: 's3', theoryId: T1 }]);
   assert.equal(a.answer, 'a');
   assert.equal(a.answerTheoryId, null);
@@ -261,4 +263,18 @@ test('security: the local Gemini key file is ignored and no committable file con
     assert.equal(res.status, 1, `git grep failed or a possible API key was found in: ${res.stdout.trim()}`);
     assert.equal(res.stdout.trim(), '');
   }
+});
+
+test('analysis points link to the parent\'s exact words and a table row', () => {
+  const raw = { level: 2, verdict: 'v', perspective: 'p', betterResponse: 'b', steps: [{ text: 's', theoryId: T0 }], answer: 'a', answerTheoryId: T0,
+    factors: [{ id: 'choice', direction: 'strained', note: 'Removed any say in what happens next' }],
+    points: [{ quote: '“Get up now”', factorId: 'choice', text: 'Commands leave no room.', theoryId: T0 }, { quote: 'x', factorId: 'made-up', text: 'Second.', theoryId: T1 }] };
+  const a = sanitizeAnalysis(raw, { stage: 'toddler', choiceLevel: 2 });
+  assert.equal(a.points[0].quote, 'Get up now');
+  assert.equal(a.points[0].factorId, 'choice');
+  assert.equal(a.points[1].factorId, null, 'unknown table rows are dropped');
+  assert.equal(a.factors[0].note, 'Removed any say in what happens next');
+  const schema = buildAnalysisRequest(INTAKE, { summary: {}, childLine: 'x' }, { level: 2, text: 'Get up now' }, CTX).generationConfig.responseSchema;
+  assert.deepEqual(schema.properties.points.items.required, ['quote', 'factorId', 'text', 'theoryId']);
+  assert.ok(schema.properties.factors.items.required.includes('note'));
 });

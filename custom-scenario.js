@@ -21,8 +21,8 @@ export const INTAKE_FIELDS = [
   field('who', 'Who', 'Who else was there?',
     'Siblings, a partner, grandparents, friends, strangers nearby. Your child’s name and age are set above.',
     'Just the two of us, plus her baby brother in the high chair.', { multiline: false }),
-  field('what', 'What', 'What happened?',
-    'Describe it like a camera would: what was said and done, in order. Leave the interpretations for later.',
+  field('what', 'What', 'What happened, up to the moment you got stuck?',
+    'Like a camera, in order: what was said and done, ending with the last thing the child said or did.',
     'I said it was time to leave the park. She dropped to the ground, screamed “No!” and kicked her shoes off. I picked her up and she arched her back.',
     { required: true, minLength: 40 }),
   field('when', 'When', 'When was it?',
@@ -39,7 +39,7 @@ export const INTAKE_FIELDS = [
     'Embarrassed with people watching, and stressed because dinner wasn’t ready.'),
   field('childMoment', null, 'The exact moment',
     'The last thing your child said or did that you need to respond to.',
-    'She lay on the path, screaming “I hate you! I’m not going!”', { required: true, minLength: 10 }),
+    'She lay on the path, screaming “I hate you! I’m not going!”'),
   field('parentDid', null, 'What you actually said or did (optional)',
     'Only if you want to. There is no grade, and it helps the feedback fit.',
     'I told her she was being a brat and carried her to the car.'),
@@ -256,7 +256,14 @@ function analysisSchema(stage) {
       level: { type: 'INTEGER', minimum: 1, maximum: 5 },
       perspective: schemaString(),
       verdict: schemaString(),
-      points: { type: 'ARRAY', items: citedItem(), minItems: 2, maxItems: 4 },
+      points: {
+        type: 'ARRAY', minItems: 2, maxItems: 4,
+        items: {
+          type: 'OBJECT',
+          properties: { quote: schemaString(), factorId: schemaString({ enum: factorIds }), text: schemaString(), theoryId: schemaString({ enum: [...THEORY_IDS] }) },
+          required: ['quote', 'factorId', 'text', 'theoryId'], propertyOrdering: ['quote', 'factorId', 'text', 'theoryId'],
+        },
+      },
       betterResponse: schemaString(),
       steps: { type: 'ARRAY', items: citedItem(), minItems: 2, maxItems: 3 },
       answer: schemaString(),
@@ -265,13 +272,13 @@ function analysisSchema(stage) {
         type: 'ARRAY', minItems: 2, maxItems: 4,
         items: {
           type: 'OBJECT',
-          properties: { id: schemaString({ enum: factorIds }), direction: schemaString({ enum: ['supported', 'mixed', 'strained', 'safety'] }) },
-          required: ['id', 'direction'], propertyOrdering: ['id', 'direction'],
+          properties: { id: schemaString({ enum: factorIds }), direction: schemaString({ enum: ['supported', 'mixed', 'strained', 'safety'] }), note: schemaString() },
+          required: ['id', 'direction', 'note'], propertyOrdering: ['id', 'direction', 'note'],
         },
       },
     },
-    required: ['level', 'perspective', 'verdict', 'points', 'betterResponse', 'steps', 'answer', 'answerTheoryId', 'factors'],
-    propertyOrdering: ['level', 'perspective', 'verdict', 'points', 'betterResponse', 'steps', 'answer', 'answerTheoryId', 'factors'],
+    required: ['level', 'verdict', 'factors', 'perspective', 'points', 'betterResponse', 'steps', 'answer', 'answerTheoryId'],
+    propertyOrdering: ['level', 'verdict', 'factors', 'perspective', 'points', 'betterResponse', 'steps', 'answer', 'answerTheoryId'],
   };
 }
 
@@ -292,12 +299,16 @@ TASK 2: Analyze the response the parent chose for their own moment.
 - level: ${level ? `the response is a level ${level} option; return ${level}.` : 'the parent wrote this response themselves; estimate the closest level 1–5 from the definitions. Judge the words, not the person.'}
 - perspective: one possible inner perspective of ${name} in 1–2 first-person sentences, framed as imagined, never as mind-reading. ${lensId === 'trust' ? `${name} is an infant: describe feelings simply, as an imagined perspective, not literal language.` : ''}
 - verdict: ONE sentence saying what this response does well or poorly overall.
-- points: 2–4 points. Each point is { text, theoryId }: one specific observation (1–2 sentences) about the parent's chosen words or action and its likely effect on ${name} in THIS moment, written so it naturally leans on the cited research. It may name the researcher (e.g. "Gottman's work on emotion coaching shows…"). Where natural, connect a point to the stage's Erikson factors by name.
+- factors: 2–4 rows for an at-a-glance table, using factor ids from the stage list. Each row is { id, direction, note }: direction is supported, mixed, strained, or safety; note says in at most 12 words what this response did to that area for ${name} (e.g. "Named her feeling before holding the limit").
+- points: 2–4 points, each explaining one table row. Each point is { quote, factorId, text, theoryId }:
+  - quote: the exact words (2–12 words) copied from the parent's chosen response that the point is about. Copy them character for character.
+  - factorId: the table row (a factor id you used in factors) this point explains.
+  - text: 1–2 sentences on what those words likely do for ${name} in THIS moment, leaning naturally on the cited research (it may name the researcher, e.g. "Gottman's work on emotion coaching shows…").
+  - theoryId: the supporting theory.
 - betterResponse: a level 1 (supportive and structured) response for THIS exact situation, in the parent's first-person words or actions, at most 45 words.
 - steps: 2–3 concrete, doable steps for the next time this happens, each { text, theoryId } backed by a theory.
 - answer: a direct, practical answer to the parent's question in 2–4 sentences.
 - answerTheoryId: the theory id that best backs the answer.
-- factors: 2–4 factors from the stage list (use their ids) with a direction: supported, mixed, strained, or safety.
 Citation rules (theoryId and answerTheoryId):
 - Use ONLY ids from the THEORIES list below. For each item, cite the theory whose key idea genuinely supports that specific point; prefer theories whose levels and lenses match this response and stage.
 - Spread citations: avoid using the same id for every point and step.
@@ -404,7 +415,7 @@ export function sanitizeAnalysis(raw, { stage, choiceLevel = null } = {}) {
     const id = str(f?.id);
     if (!factorIds.has(id) || seenF.has(id)) continue;
     seenF.add(id);
-    factors.push({ id, direction: DIRECTIONS.includes(f?.direction) ? f.direction : (level === 5 ? 'safety' : 'mixed') });
+    factors.push({ id, direction: DIRECTIONS.includes(f?.direction) ? f.direction : (level === 5 ? 'safety' : 'mixed'), note: cap(f?.note, 140) });
   }
   const known = new Set(THEORY_IDS);
   const theoryOrNull = v => { const id = str(v); return known.has(id) ? id : null; };
@@ -412,7 +423,11 @@ export function sanitizeAnalysis(raw, { stage, choiceLevel = null } = {}) {
     .map(item => (typeof item === 'string' ? { text: cap(item, n), theoryId: null } : { text: cap(item?.text, n), theoryId: theoryOrNull(item?.theoryId) }))
     .filter(item => item.text)
     .slice(0, max);
-  const points = cited(raw.points, 500, 4);
+  const factorOrNull = v => { const id = str(v); return factorIds.has(id) ? id : null; };
+  const points = cited(raw.points, 500, 4).map((p, i) => {
+    const src = Array.isArray(raw.points) ? raw.points.filter(x => x && (typeof x === 'string' || str(x.text)))[i] : null;
+    return { ...p, quote: cap(src?.quote, 120).replace(/^["“']+|["”']+$/g, ''), factorId: factorOrNull(src?.factorId) };
+  });
   const steps = cited(raw.steps, 300, 3);
   if (!points.some(p => p.theoryId)) throw new Error('The AI did not cite any theory from the library.');
   const answer = cap(raw.answer, 1000);
